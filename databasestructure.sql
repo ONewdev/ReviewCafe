@@ -28,16 +28,19 @@ SET time_zone = "+00:00";
 --
 
 CREATE TABLE `cafes` (
-  `cafeID` int(3) UNSIGNED ZEROFILL NOT NULL,
-  `openingHours` varchar(255) NOT NULL,
+  `cafeID` int(11) NOT NULL AUTO_INCREMENT,
   `cafeName` varchar(255) NOT NULL,
-  `detailsCafe` varchar(255) NOT NULL,
-  `likes` int(100) NOT NULL,
-  `img` longtext NOT NULL,
-  `reviews` varchar(255) NOT NULL,
-  `ratings` int(5) NOT NULL,
-  `countyID` int(3) NOT NULL,
-  `userID` int(11) NOT NULL
+  `detailsCafe` text NOT NULL,
+  `openingHours` varchar(255) NOT NULL,
+  `img` varchar(255) NOT NULL,
+  `likes` int(11) NOT NULL DEFAULT 0,
+  `countyID` int(11) NOT NULL,
+  `userID` int(11) NOT NULL,
+  PRIMARY KEY (`cafeID`),
+  KEY `countyID` (`countyID`),
+  KEY `userID` (`userID`),
+  CONSTRAINT `cafes_ibfk_1` FOREIGN KEY (`countyID`) REFERENCES `county` (`countyID`),
+  CONSTRAINT `cafes_ibfk_2` FOREIGN KEY (`userID`) REFERENCES `user` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 -- --------------------------------------------------------
@@ -47,8 +50,9 @@ CREATE TABLE `cafes` (
 --
 
 CREATE TABLE `county` (
+  `countyID` int(3) NOT NULL AUTO_INCREMENT,
   `countyName` varchar(255) NOT NULL,
-  `countyID` int(3) NOT NULL
+  PRIMARY KEY (`countyID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 -- --------------------------------------------------------
@@ -58,23 +62,11 @@ CREATE TABLE `county` (
 --
 
 CREATE TABLE `likes` (
-  `userID` int(11) NOT NULL DEFAULT 0,
-  `cafeID` int(3) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `review`
---
-
-CREATE TABLE `review` (
-  `reviewID` int(5) NOT NULL,
-  `cafeID` int(5) NOT NULL,
-  `userID` int(5) NOT NULL,
-  `rating` int(5) NOT NULL,
-  `comment` varchar(255) NOT NULL,
-  `date` date NOT NULL
+  `userID` int(11) NOT NULL,
+  `cafeID` int(11) NOT NULL,
+  PRIMARY KEY (`userID`, `cafeID`),
+  FOREIGN KEY (`userID`) REFERENCES `user`(`id`),
+  FOREIGN KEY (`cafeID`) REFERENCES `cafes`(`cafeID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
 -- --------------------------------------------------------
@@ -84,52 +76,47 @@ CREATE TABLE `review` (
 --
 
 CREATE TABLE `user` (
-  `id` int(5) NOT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
   `username` varchar(255) NOT NULL,
   `password` varchar(255) NOT NULL,
-  `profliePicture` text DEFAULT NULL,
-  `role` varchar(255) NOT NULL
+  `profilePicture` text DEFAULT NULL,
+  `role` varchar(255) NOT NULL,
+  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci;
 
---
--- Indexes for dumped tables
---
+-- --------------------------------------------------------
 
 --
--- Indexes for table `cafes`
---
-ALTER TABLE `cafes`
-  ADD PRIMARY KEY (`cafeID`);
-
---
--- Indexes for table `county`
---
-ALTER TABLE `county`
-  ADD PRIMARY KEY (`countyID`);
-
---
--- Indexes for table `likes`
---
-ALTER TABLE `likes`
-  ADD PRIMARY KEY (`userID`,`cafeID`);
-
---
--- Indexes for table `user`
---
-ALTER TABLE `user`
-  ADD PRIMARY KEY (`id`);
-
---
--- AUTO_INCREMENT for dumped tables
+-- Table structure for table `favorites`
 --
 
---
--- AUTO_INCREMENT for table `user`
---
-ALTER TABLE `user`
-  MODIFY `id` int(5) NOT NULL AUTO_INCREMENT;
-COMMIT;
+CREATE TABLE `favorites` (
+  `favoriteID` int(11) NOT NULL AUTO_INCREMENT,
+  `userID` int(11) NOT NULL,
+  `cafeID` int(11) NOT NULL,
+  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`favoriteID`),
+  UNIQUE KEY `user_cafe_unique` (`userID`, `cafeID`),
+  FOREIGN KEY (`userID`) REFERENCES `user` (`id`),
+  FOREIGN KEY (`cafeID`) REFERENCES `cafes` (`cafeID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `comments`
+--
+
+CREATE TABLE `comments` (
+  `commentID` int(11) NOT NULL AUTO_INCREMENT,
+  `userID` int(11) NOT NULL,
+  `cafeID` int(11) NOT NULL,
+  `comment` text NOT NULL,
+  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `parentID` int(11) DEFAULT NULL,
+  PRIMARY KEY (`commentID`),
+  KEY `userID` (`userID`),
+  KEY `cafeID` (`cafeID`),
+  KEY `parentID` (`parentID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
